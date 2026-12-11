@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vue année — Matiere Noire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F5F2;--ink:#141414;--mute:#5E5A52;--line:#E3E0D9;--rouge:#D92D20;--fw:#5B2FB8;--conge:#7DB9EA;--depl:#2E9E5B}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif}
+button{font:inherit;color:inherit}
+.wrap{max-width:1440px;margin:0 auto;padding:28px 32px 48px;display:flex;flex-direction:column;gap:20px}
+.screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+h1{margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:38px;font-weight:600;letter-spacing:-.02em}
+h2{margin:0;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.kicker{margin:0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.pill{cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;font-size:13px;background:#fff;border:1px solid #CFCBC2}
+.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill.off{background:transparent;border-style:dashed;color:#6B675F;opacity:.65}
+.pill:focus-visible,.day:focus-visible,.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.chip{display:inline-block;flex:none}
+.cnt{color:var(--mute)}
+select,input{font:inherit;min-height:40px;padding:0 10px;border:1px solid #CFCBC2;border-radius:10px;background:#fff}
+.grid{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+main{flex:999 1 640px;min-width:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 22px 22px;overflow-x:auto}
+aside{flex:1 1 320px;max-width:100%;display:flex;flex-direction:column;gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.cal{min-width:640px;display:flex;flex-direction:column;gap:12px}
+.cols{display:grid;grid-template-columns:repeat(31,minmax(0,1fr))}
+.nums{font-size:10px;color:#6B675F;text-align:center}
+.mname{display:flex;align-items:baseline;gap:10px;margin-bottom:3px}
+.msum{font-size:11px;color:#6B675F}
+.day{all:unset;box-sizing:border-box;display:flex;flex-direction:column;cursor:pointer;padding-top:3px;border-radius:4px;min-width:0}
+.day.sel{background:#ECE9E2}
+.dotw{height:14px;display:flex;align-items:center;justify-content:center}
+.dot{display:block;border-radius:50%}
+.lane{display:block;height:5px;margin-top:2px}
+.item{display:flex;gap:10px;align-items:flex-start;border-top:1px solid #EFECE6;padding-top:10px}
+.item:first-of-type{border-top:0;padding-top:0}
+.item .t{font-size:14px;font-weight:500;word-break:break-word}
+.item .s{font-size:12px;color:var(--mute)}
+.item .grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.btn{cursor:pointer;border:1px solid #CFCBC2;background:#fff;border-radius:8px;font-size:12px;padding:6px 10px;white-space:nowrap}
+.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.muted{font-size:13px;color:var(--mute);margin:0;line-height:1.5}
+.up{display:flex;justify-content:space-between;gap:12px;font-size:13px;border-top:1px solid #EFECE6;padding-top:8px}
+.up:first-of-type{border-top:0;padding-top:0}
+.up span:last-child{color:var(--mute);white-space:nowrap}
+.fwf{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fwf input[type=text]{grid-column:1/-1}
+.fwf label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute)}
+details summary{cursor:pointer;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.err{color:#B42318;font-size:13px}
+.legend-lanes{font-size:11px;color:#6B675F}
+</style>
+</head>
+<body>
+
+<div id="login" class="screen" hidden>
+  <p class="kicker">Matiere Noire · Direction</p>
+  <h1>Vue année</h1>
+  <p class="muted" id="loginMsg">Connecte-toi avec ton compte Matiere Noire.</p>
+  <div class="row" style="justify-content:center">
+    <button class="pill on" id="btnLogin">Se connecter avec Google</button>
+    <button class="pill" id="btnLogout1" hidden>Changer de compte</button>
+  </div>
+</div>
+
+<div id="app" class="wrap" hidden>
+  <div class="top">
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <p class="kicker">Matiere Noire · Direction</p>
+      <h1>Vue année <span id="yearLbl"></span></h1>
+      <p class="muted" id="syncInfo"></p>
+    </div>
+    <div class="row">
+      <div class="row" id="years"></div>
+      <button class="pill" id="btnLogout" title="Se déconnecter">Déconnexion</button>
+    </div>
+  </div>
+
+  <div class="row" id="filters" role="group" aria-label="Filtres"></div>
+  <div class="row">
+    <label class="muted" for="person">Personne</label>
+    <select id="person"><option value="">Tout le monde</option></select>
+    <span class="legend-lanes">Sous chaque point : Fashion Weeks · Congés · Déplacements</span>
+  </div>
+  <p class="err" id="err" hidden></p>
+
+  <div class="grid">
+    <main><div class="cal" id="cal"></div></main>
+    <aside>
+      <section class="card" id="detail"></section>
+      <section class="card"><h2>Prochains rendus</h2><div id="upcoming"></div></section>
+      <section class="card">
+        <h2>Fashion Weeks <span id="fwYear"></span></h2>
+        <div id="fwList"></div>
+        <form class="fwf" id="fwForm" autocomplete="off">
+          <input type="text" id="fwNom" placeholder="Nom (ex. Paris Femme AH27)" maxlength="120" required aria-label="Nom de la Fashion Week">
+          <label>Début<input type="date" id="fwDebut" required></label>
+          <label>Fin<input type="date" id="fwFin" required></label>
+          <button class="btn dark" type="submit" style="grid-column:1/-1;min-height:40px">Ajouter</button>
+        </form>
+      </section>
+      <section class="card">
+        <details id="maskedBox"><summary>Masqués <span id="maskCount" class="cnt"></span></summary>
+          <div id="maskedList" style="display:flex;flex-direction:column;gap:10px;margin-top:12px"></div>
+        </details>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyByf4SmnGJvfkkJVFhfINXikb8I8ge5VRU",
+  authDomain: "matiere-noire-todo.firebaseapp.com",
+  databaseURL: "https://matiere-noire-todo-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "matiere-noire-todo",
+  storageBucket: "matiere-noire-todo.firebasestorage.app",
+  messagingSenderId: "583651643354",
+  appId: "1:583651643354:web:74b78c43316b9d657dfae3"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth(), db = firebase.database();
+
+const DIRECTION = ['baptiste@matiere-noire.paris','felix@matiere-noire.paris','pierre@matiere-noire.paris','sam@matiere-noire.paris'];
+const COL = { rouge:'#D92D20', fw:'#5B2FB8', conge:'#7DB9EA', depl:'#2E9E5B' };
+const MOIS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const todayKey = (() => { const d = new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); })();
+const addDays = (k, n) => { const d = new Date(k+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); };
+const fmt = (k, o) => { const [y,m,d] = k.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('fr-FR', o || {weekday:'short',day:'numeric',month:'short'}); };
+const norm = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
+const vals = o => !o ? [] : Array.isArray(o) ? o.filter(Boolean) : Object.values(o);
+
+const S = {
+  year: new Date().getFullYear(), sel: null, person: '',
+  show: { rouge:true, fw:true, conge:true, depl:true },
+  cal: null, fw: {}, masques: {}, conges: {}, people: {}, user: null
+};
+
+/* ── données normalisées : chaque élément couvre [debut, fin] ── */
+function items() {
+  const out = [];
+  const cal = S.cal || {};
+  vals(cal.rouges).forEach(r => { if (r.date) out.push({ cat:'rouge', id:r.id, debut:r.date, fin:addDays(r.date, Math.max(1, r.duration||1)-1), titre:r.titre||'', masque: !!S.masques[r.id] }); });
+  vals(cal.deplacements).forEach(r => { if (r.date) out.push({ cat:'depl', id:r.id, debut:r.date, fin:r.fin||r.date, titre:r.titre||'', masque: !!S.masques[r.id] }); });
+  Object.entries(S.fw||{}).forEach(([id,f]) => { if (f && f.debut) out.push({ cat:'fw', id, debut:f.debut, fin:f.fin||f.debut, titre:f.nom||'' }); });
+  Object.values(S.conges||{}).forEach(c => { if (c && c.status === 'approved' && c.startDate) out.push({ cat:'conge', debut:c.startDate, fin:c.endDate||c.startDate, titre:(c.name||c.personId||'?'), sous:c.type||'', personId:c.personId||'' }); });
+  return out;
+}
+
+/* ── personnes : référentiel + codes vus dans congés et déplacements ── */
+function peopleList() {
+  const m = {};
+  Object.entries(S.people||{}).forEach(([id,p]) => { if (p && typeof p === 'object') m[id.toUpperCase()] = p.prenom || p.nom || p.name || id; });
+  Object.values(S.conges||{}).forEach(c => { if (c && c.personId && !m[c.personId.toUpperCase()]) m[c.personId.toUpperCase()] = (c.name||c.personId).split(' ')[0]; });
+  return m;
+}
+function initialsIn(titre) {
+  const out = new Set();
+  const groups = (titre.match(/\(([^)]*)\)/g) || []).map(g => g.slice(1,-1));
+  const lead = titre.match(/^([A-Z]{2}(?:\s*[\/&]\s*[A-Z]{2})*)\s*[:\-]/);   // « PD/PR : PARIS -> CATANE », « LN - PARIS -> TOKYO »
+  if (lead) groups.push(lead[1]);
+  groups.forEach(g => g.split(/[\/,&+ ]+/).forEach(t => { if (/^[A-Za-z]{2,3}$/.test(t)) out.add(t.toUpperCase()); }));
+  return out;
+}
+function matchPerson(it) {
+  if (!S.person) return true;
+  if (it.cat === 'conge') return (it.personId||'').toUpperCase() === S.person;
+  if (it.cat === 'depl') {
+    if (initialsIn(it.titre).has(S.person)) return true;
+    const nom = norm(peopleList()[S.person] || '');
+    return nom.length > 2 && new RegExp('\\b' + nom.replace(/[^A-Z]/g,'') + '\\b').test(norm(it.titre));
+  }
+  return true; // rendus et Fashion Weeks : toujours visibles
+}
+const visible = it => S.show[it.cat] && !it.masque && matchPerson(it);
+
+/* ── rendu ── */
+function render() {
+  const all = items();
+  const yrs = new Set([new Date().getFullYear(), new Date().getFullYear()+1]);
+  all.forEach(i => { yrs.add(+i.debut.slice(0,4)); yrs.add(+i.fin.slice(0,4)); });
+  $('years').innerHTML = [...yrs].filter(y => y > 2000).sort().map(y => `<button class="pill ${y===S.year?'on':''}" data-year="${y}">${y}</button>`).join('');
+  $('yearLbl').textContent = S.year;
+  $('fwYear').textContent = S.year;
+
+  const ys = String(S.year);
+  const inYear = i => i.debut.slice(0,4) <= ys && i.fin.slice(0,4) >= ys;
+  const yItems = all.filter(i => inYear(i) && !i.masque && matchPerson(i));
+  const cnt = c => yItems.filter(i => i.cat === c).length;
+  const F = [['rouge','Rendus','r'],['fw','Fashion Weeks','b'],['conge','Congés','b'],['depl','Déplacements','b']];
+  $('filters').innerHTML = F.map(([c,l,shape]) => `<button class="pill ${S.show[c]?'':'off'}" data-toggle="${c}" aria-pressed="${S.show[c]}">
+    <span class="chip" style="${shape==='r'?'width:10px;height:10px;border-radius:50%':'width:18px;height:5px'};background:${COL[c]}"></span>
+    <span style="font-weight:500">${l}</span><span class="cnt">${cnt(c)}</span></button>`).join('');
+
+  const pl = peopleList(), cur = S.person;
+  $('person').innerHTML = '<option value="">Tout le monde</option>' + Object.entries(pl).sort((a,b)=>a[1].localeCompare(b[1])).map(([id,n]) => `<option value="${esc(id)}" ${id===cur?'selected':''}>${esc(n)} (${esc(id)})</option>`).join('');
+
+  // index jour → éléments visibles
+  const byDay = {};
+  all.filter(visible).forEach(i => {
+    let k = i.debut < ys+'-01-01' ? ys+'-01-01' : i.debut;
+    const end = i.fin > ys+'-12-31' ? ys+'-12-31' : i.fin;
+    let guard = 0;
+    while (k <= end && guard++ < 400) { (byDay[k] = byDay[k] || []).push(i); k = addDays(k,1); }
+  });
+
+  let h = `<div class="cols nums">${Array.from({length:31},(_,i)=>`<span>${i+1}</span>`).join('')}</div>`;
+  for (let m = 0; m < 12; m++) {
+    const n = new Date(S.year, m+1, 0).getDate();
+    let nr = 0, cells = '';
+    for (let d = 1; d <= n; d++) {
+      const k = ys+'-'+pad(m+1)+'-'+pad(d), L = byDay[k] || [];
+      const dow = new Date(S.year, m, d).getDay(), we = dow===0 || dow===6;
+      const r = L.filter(i => i.cat==='rouge'), has = c => L.some(i => i.cat===c);
+      if (r.some(i => i.debut === k)) nr += r.filter(i => i.debut === k).length;
+      const sz = r.length ? 12 : 7;
+      const ring = k === todayKey ? ';box-shadow:0 0 0 2px #fff,0 0 0 4px #141414' : '';
+      const label = d+' '+MOIS[m] + (L.length ? ' — ' + L.map(i => i.titre).join(' · ') : '');
+      cells += `<button class="day ${S.sel===k?'sel':''}" data-k="${k}" title="${esc(label)}" aria-label="${esc(label)}">
+        <span class="dotw"><span class="dot" style="width:${sz}px;height:${sz}px;background:${r.length?COL.rouge:(we?'#DCD8D0':'#9E998F')}${ring}"></span></span>
+        <span class="lane" style="background:${has('fw')?COL.fw:'transparent'}"></span>
+        <span class="lane" style="background:${has('conge')?COL.conge:'transparent'}"></span>
+        <span class="lane" style="background:${has('depl')?COL.depl:'transparent'}"></span></button>`;
+    }
+    h += `<section><div class="mname"><h2>${MOIS[m]}</h2><span class="msum">${nr ? nr + (nr>1?' rendus':' rendu') : ''}</span></div><div class="cols">${cells}</div></section>`;
+  }
+  $('cal').innerHTML = h;
+
+  renderDetail(all);
+  // prochains rendus
+  const up = all.filter(i => i.cat==='rouge' && !i.masque && i.debut >= todayKey).sort((a,b)=>a.debut.localeCompare(b.debut)).slice(0,8);
+  $('upcoming').innerHTML = up.length ? up.map(i => `<div class="up"><span>${esc(i.titre)}</span><span>${fmt(i.debut)}</span></div>`).join('') : '<p class="muted">Aucun rendu à venir.</p>';
+  // Fashion Weeks de l'année
+  const fws = all.filter(i => i.cat==='fw' && inYear(i)).sort((a,b)=>a.debut.localeCompare(b.debut));
+  $('fwList').innerHTML = fws.length ? fws.map(i => `<div class="item"><span class="chip" style="width:10px;height:10px;margin-top:5px;border-radius:2px;background:${COL.fw}"></span><div class="grow"><span class="t">${esc(i.titre)}</span><span class="s">${fmt(i.debut)} → ${fmt(i.fin)}</span></div><button class="btn" data-act="delfw" data-id="${esc(i.id)}" aria-label="Supprimer ${esc(i.titre)}">Supprimer</button></div>`).join('') : '<p class="muted">Aucune Fashion Week saisie pour ' + S.year + '.</p>';
+  // masqués
+  const mk = Object.entries(S.masques||{}).sort((a,b)=>String(a[1].date).localeCompare(String(b[1].date)));
+  $('maskCount').textContent = mk.length ? '(' + mk.length + ')' : '';
+  $('maskedList').innerHTML = mk.length ? mk.map(([id,m]) => `<div class="item"><span class="chip" style="width:10px;height:10px;margin-top:5px;border-radius:50%;background:${m.source==='deplacement'?COL.depl:COL.rouge};opacity:.5"></span><div class="grow"><span class="t">${esc(m.titre)}</span><span class="s">${m.date ? esc(fmt(m.date)) : ''} · masqué par ${esc(String(m.par||'').split('@')[0])}</span></div><button class="btn" data-act="unmask" data-id="${esc(id)}">Rétablir</button></div>`).join('') : '<p class="muted">Rien de masqué.</p>';
+}
+
+function renderDetail(all) {
+  const k = S.sel;
+  if (!k) { $('detail').innerHTML = '<h2>Détail du jour</h2><p class="muted">Clique sur un jour pour voir les rendus, Fashion Weeks, congés et déplacements, et masquer un point.</p>'; return; }
+  const L = all.filter(i => i.debut <= k && i.fin >= k && S.show[i.cat] && !i.masque && matchPerson(i));
+  const order = { rouge:0, fw:1, conge:2, depl:3 }, nom = { rouge:'Rendu', fw:'Fashion Week', conge:'Congés', depl:'Déplacement' };
+  L.sort((a,b) => order[a.cat]-order[b.cat] || a.titre.localeCompare(b.titre));
+  const span = i => i.debut === i.fin ? nom[i.cat] : nom[i.cat] + ' · du ' + fmt(i.debut) + ' au ' + fmt(i.fin);
+  const act = i => (i.cat==='rouge' || i.cat==='depl') ? `<button class="btn" data-act="mask" data-src="${i.cat==='rouge'?'rendu':'deplacement'}" data-id="${esc(i.id)}" data-date="${esc(i.debut)}" data-titre="${esc(i.titre)}">Masquer</button>` : '';
+  $('detail').innerHTML = `<h2>${esc(fmt(k,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</h2>` + (L.length
+    ? L.map(i => `<div class="item"><span class="chip" style="width:10px;height:10px;margin-top:5px;border-radius:50%;background:${COL[i.cat]}"></span><div class="grow"><span class="t">${esc(i.titre)}</span><span class="s">${esc(span(i))}${i.sous?' · '+esc(i.sous):''}</span></div>${act(i)}</div>`).join('')
+    : '<p class="muted">Rien de prévu ce jour-là.</p>');
+}
+
+/* ── interactions ── */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.k) { S.sel = S.sel === b.dataset.k ? null : b.dataset.k; render(); return; }
+  if (b.dataset.year) { S.year = +b.dataset.year; S.sel = null; render(); return; }
+  if (b.dataset.toggle) { S.show[b.dataset.toggle] = !S.show[b.dataset.toggle]; render(); return; }
+  const a = b.dataset.act, id = b.dataset.id;
+  if (a === 'mask' && id) {
+    write(db.ref('annee/masques/' + id).set({ source:b.dataset.src, date:b.dataset.date, titre:b.dataset.titre.slice(0,300), par:S.user.email.toLowerCase(), le:Date.now() }));
+  } else if (a === 'unmask' && id) {
+    write(db.ref('annee/masques/' + id).remove());
+  } else if (a === 'delfw' && id) {
+    const f = S.fw[id]; if (f && confirm('Supprimer « ' + f.nom + ' » ?')) write(db.ref('annee/fashionWeeks/' + id).remove());
+  }
+});
+$('person').addEventListener('change', e => { S.person = e.target.value; render(); });
+$('fwForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const nom = $('fwNom').value.trim(), debut = $('fwDebut').value, fin = $('fwFin').value;
+  if (!nom || !debut || !fin) return;
+  if (fin < debut) { showErr('La date de fin est avant la date de début.'); return; }
+  write(db.ref('annee/fashionWeeks').push({ nom, debut, fin }).then(() => { $('fwNom').value = ''; $('fwDebut').value = ''; $('fwFin').value = ''; }));
+});
+function write(p) { Promise.resolve(p).catch(err => showErr('Enregistrement refusé : ' + (err && err.message || err))); }
+function showErr(m) { $('err').textContent = m; $('err').hidden = false; clearTimeout(showErr.t); showErr.t = setTimeout(() => $('err').hidden = true, 6000); }
+
+/* ── auth & écoute Firebase ── */
+let started = false;
+function start() {
+  if (started) return; started = true;
+  const listen = (path, key, then) => db.ref(path).on('value', s => { S[key] = s.val() || (key==='cal'?null:{}); if (then) then(); render(); }, err => showErr('Lecture impossible de ' + path + ' : ' + err.message));
+  listen('annee/calendrier', 'cal', () => {
+    const maj = S.cal && S.cal.maj;
+    $('syncInfo').textContent = maj ? 'Calendrier synchronisé le ' + new Date(maj).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : 'Calendrier pas encore synchronisé (lancer syncCalendrier).';
+  });
+  listen('annee/fashionWeeks', 'fw');
+  listen('annee/masques', 'masques');
+  listen('conges', 'conges');
+  listen('referentiel/people', 'people');
+}
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+auth.onAuthStateChanged(u => {
+  S.user = u;
+  const ok = u && u.emailVerified !== false && DIRECTION.includes(String(u.email).toLowerCase());
+  $('app').hidden = !ok; $('login').hidden = !!ok;
+  if (ok) { start(); render(); return; }
+  $('btnLogout1').hidden = !u;
+  $('loginMsg').textContent = u ? 'Accès réservé à la direction (' + u.email + ').' : 'Connecte-toi avec ton compte Matiere Noire.';
+});
+$('btnLogin').onclick = () => { const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt:'select_account' }); auth.signInWithPopup(p).catch(e => { $('loginMsg').textContent = 'Connexion impossible : ' + e.message; }); };
+$('btnLogout').onclick = $('btnLogout1').onclick = () => auth.signOut().then(() => location.reload());
+</script>
+</body>
+</html>
